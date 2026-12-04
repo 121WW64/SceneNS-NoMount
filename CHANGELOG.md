@@ -1,0 +1,38 @@
+# Changelog
+
+## v3.1.2
+
+- WebUI 增加启动状态和调度参数；
+- 增加桌面背景开关；
+- 增加开机自动拉起 Scene，默认关闭；
+- 长按设置延迟，默认 5 秒；
+- 配置持久化到 `/data/adb/systemrw/webui.conf`；
+- 输出当前前台包名到 Scene 数据目录；
+- 依赖 NoMount v2.3.1+。
+
+## v3.1.1
+
+- 优化 WebUI 卡顿与壁纸闪烁；
+- 底部导航透明化；
+- 状态轮询 8 秒，页面隐藏暂停。
+
+## v3.1.0
+
+- 新增玻璃拟态 WebUI；
+- 主页 / 设置双入口；
+- 当前调度参数展示。
+
+## v3.0.0
+
+- 合并 SceneNS root shell 与 NoMount VFS；
+- 移除 overlay/loop；
+- 使用 NoMount VFS 重定向。
+
+## v2.0.0
+
+- systemrw 改为 NoMount VFS；
+- 新增 NoMount v2.3.1+ 依赖。
+
+## v1.0.x
+
+- 旧 SceneNS 私有 mount namespace 版本。

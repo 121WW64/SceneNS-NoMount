@@ -1,0 +1,119 @@
+# SceneNS NoMount
+
+SceneNS 私有挂载隔离 —— KernelSU 模块。
+
+这是一个面向 **KernelSU / SukiSU** 的模块，提供：
+
+- NoMount VFS 路径重定向；
+- Scene root shell 集成；
+- Scene 调度相关路径补齐；
+- 玻璃拟态 WebUI；
+- 桌面背景；
+- 开机自动拉起 Scene；
+- 当前前台包名输出。
+
+模块不修改原始 system 分区，不创建 overlay/loop/bind mount，不新增 SELinux 策略。
+
+## 依赖
+
+- KernelSU / SukiSU；
+- **NoMount v2.3.1+**（自 SceneNS v2.0.0 起）；
+- SUSFS 可选，用于增强路径隐藏。
+
+## 模块结构
+
+```text
+module/
+├── module.prop
+├── service.sh
+├── post-fs-data.sh
+├── rules.conf
+├── bin/scene-ns
+└── webroot/
+    ├── index.html
+    ├── style.css
+    └── app.js
+```
+
+## 功能
+
+### NoMount VFS
+
+模块只注册 NoMount 路径规则，不创建挂载点：
+
+```text
+/dev/cpuset/top-app/sf
+/proc/oplus_scheduler/sched_assist/sched_assist_enabled
+/sys/module/perfmgr/parameters/perfmgr_enable
+```
+
+规则由 `service.sh` 在开机后应用。
+
+### Scene root shell
+
+模块维护：
+
+```text
+/data/adb/systemrw/scene-ns
+```
+
+并生成：
+
+```text
+/data/user/0/com.omarea.vtools/files/scene-su
+```
+
+### WebUI
+
+模块包含 `module/webroot/`：
+
+- 启动状态大卡片；
+- 当前调度参数；
+- 主页 / 设置；
+- 使用桌面背景；
+- 开机自动拉起 Scene；
+- 长按设置延迟，默认 5 秒；
+- 配置保存到 `/data/adb/systemrw/webui.conf`。
+
+### 前台包名输出
+
+`service.sh` 每秒读取当前前台应用并写入：
+
+```text
+/data/user/0/com.omarea.vtools/files/foreground
+```
+
+供外部前台消费者读取。
+
+## 构建
+
+```sh
+./build.sh
+```
+
+输出：
+
+```text
+SceneNS-v3.1.2.zip
+```
+
+## 安装
+
+1. 安装 NoMount v2.3.1+；
+2. 刷入 `SceneNS-v3.1.2.zip`；
+3. 重启。
+
+## 回滚
+
+```sh
+ksud module uninstall scene_ns
+rm -rf /data/adb/systemrw
+rm -f /data/user/0/com.omarea.vtools/files/foreground
+reboot
+```
+
+## 说明
+
+- 不修改 Scene APK；
+- 不修改原始 system 分区；
+- 不新增 SELinux 策略。

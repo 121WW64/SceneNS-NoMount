@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#080a10">
+<title>SceneNS · 私有挂载隔离</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wallpaper" id="wallpaperLayer" aria-hidden="true"></div>
+<div class="aurora" aria-hidden="true">
+  <span class="orb orb-a"></span>
+  <span class="orb orb-b"></span>
+  <span class="orb orb-c"></span>
+  <span class="grain"></span>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M13 2 4.8 13.2h5.1L10 22l8.6-11.7h-5.3L13 2z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1>SceneNS</h1>
+        <p>私有挂载隔离</p>
+      </div>
+    </div>
+    <span class="version-pill">v3.1.0</span>
+  </header>
+
+  <main>
+    <section id="page-home" class="page is-active" aria-label="主页">
+      <article class="glass status-card" id="statusCard">
+        <div class="status-halo"></div>
+        <div class="status-topline">
+          <span class="eyebrow">启动状态</span>
+          <span id="statusBadge" class="status-badge checking">检测中</span>
+        </div>
+        <div class="status-main">
+          <div id="statusIcon" class="status-icon checking" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9Zm0 4a5 5 0 1 1-5 5 5 5 0 0 1 5-5Zm0-6v3m0 12v3M3 12h3m12 0h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <div class="status-copy">
+            <h2 id="statusTitle">正在检测</h2>
+            <p id="statusSub">正在读取 NoMount 与 Scene 状态…</p>
+          </div>
+        </div>
+        <div class="status-meta">
+          <span><i class="dot-live"></i><span id="statusMeta">—</span></span>
+          <button id="refreshBtn" class="mini-btn" type="button">刷新</button>
+        </div>
+      </article>
+
+      <div class="section-head">
+        <div>
+          <h2>当前调度参数</h2>
+          <p>实时读取内核与 NoMount 状态</p>
+        </div>
+        <span id="lastUpdate" class="muted">—</span>
+      </div>
+
+      <div class="param-grid">
+        <article class="glass param">
+          <div class="param-label">WALT boost</div>
+          <div class="param-value" id="paramBoost">—</div>
+          <div class="param-hint">/proc/sys/walt/sched_boost</div>
+        </article>
+        <article class="glass param">
+          <div class="param-label">SF / Render cpus</div>
+          <div class="param-value mono" id="paramCpus">—</div>
+          <div class="param-hint">NoMount 重定向到 render</div>
+        </article>
+        <article class="glass param">
+          <div class="param-label">CPU0 Governor</div>
+          <div class="param-value" id="paramGovernor">—</div>
+          <div class="param-hint">scaling_governor</div>
+        </article>
+        <article class="glass param">
+          <div class="param-label">Scene daemon</div>
+          <div class="param-value mono" id="paramScene">—</div>
+          <div class="param-hint">scene-daemon PID</div>
+        </article>
+        <article class="glass param">
+          <div class="param-label">NoMount 规则</div>
+          <div class="param-value" id="paramRules">—</div>
+          <div class="param-hint">VFS redirects</div>
+        </article>
+        <article class="glass param">
+          <div class="param-label">系统文件系统</div>
+          <div class="param-value" id="paramSystem">—</div>
+          <div class="param-hint">原始 system 保持只读</div>
+        </article>
+      </div>
+
+      <article class="glass note">
+        <div class="note-icon">i</div>
+        <p>NoMount 只做 VFS 路径重定向，不创建 overlay、loop 或 bind mount。Scene 的调度参数写入真实 WALT 节点。</p>
+      </article>
+    </section>
+
+    <section id="page-settings" class="page" aria-label="设置" hidden>
+      <div class="section-head">
+        <div>
+          <h2>设置</h2>
+          <p>修改会立即保存到模块配置</p>
+        </div>
+      </div>
+
+      <article class="glass setting-card">
+        <div class="setting-row">
+          <div class="setting-copy">
+            <h3>使用桌面背景</h3>
+            <p>读取系统壁纸作为 WebUI 背景；仅本机读取</p>
+          </div>
+          <button id="wallpaperToggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="使用桌面背景"><span></span></button>
+        </div>
+        <p class="setting-hint">开启后会复制当前壁纸到模块 WebUI；关闭恢复渐变背景。</p>
+      </article>
+
+      <article class="glass setting-card">
+        <div class="setting-row" id="autostartRow">
+          <div class="setting-copy">
+            <h3>开机自动拉起 Scene</h3>
+            <p>默认关闭 · 长按本项设置延迟</p>
+          </div>
+          <button id="autostartToggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="开机自动拉起 Scene"><span></span></button>
+        </div>
+        <p class="setting-hint">当前延迟：<b id="delayValue">5</b> 秒。长按整行可修改延迟，默认 5 秒。</p>
+      </article>
+
+      <article class="glass setting-card info-card">
+        <div class="info-row"><span>模块</span><b>SceneNS 私有挂载隔离</b></div>
+        <div class="info-row"><span>版本</span><b>v3.1.0</b></div>
+        <div class="info-row"><span>NoMount</span><b id="nmVersionInfo">—</b></div>
+        <div class="info-row"><span>依赖</span><b>NoMount v2.3.1+</b></div>
+        <div class="info-row"><span>system</span><b id="fsInfo">—</b></div>
+      </article>
+
+      <article class="glass note">
+        <div class="note-icon">锁</div>
+        <p>设置写入 <span class="mono">/data/adb/systemrw/webui.conf</span>，重启后仍然保留。所有操作不修改原始 system 分区。</p>
+      </article>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="页面导航">
+    <div class="nav-glass">
+      <button class="nav-btn is-active" type="button" data-page="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span>主页</span>
+      </button>
+      <button class="nav-btn" type="button" data-page="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2A3.2 3.2 0 1 0 8.8 12 3.2 3.2 0 0 0 12 15.2Zm8-3.2a8.3 8.3 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a8.6 8.6 0 0 0-2-1.2L15.2 3h-4l-.4 2.7a8.6 8.6 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.5a8.3 8.3 0 0 0-.1 1.2 8.3 8.3 0 0 0 .1 1.2l-2 1.5 2 3.4 2.4-1a8.6 8.6 0 0 0 2 1.2l.4 2.7h4l.4-2.7a8.6 8.6 0 0 0 2-1.2l2.4 1 2-3.4-2-1.5a8.3 8.3 0 0 0 .1-1.2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span>设置</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="delayModal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="delay"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="delayTitle">
+    <div class="sheet-grabber"></div>
+    <h3 id="delayTitle">开机拉起延迟</h3>
+    <p>输入开机完成后等待多少秒再拉起 Scene，默认 5 秒。</p>
+    <div class="input-wrap">
+      <input id="delayInput" type="number" inputmode="numeric" min="0" max="3600" step="1" value="5" aria-label="延迟秒数">
+      <span>秒</span>
+    </div>
+    <div class="sheet-actions">
+      <button id="cancelDelay" class="ghost-btn" type="button">取消</button>
+      <button id="confirmDelay" class="primary-btn" type="button">确认</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
