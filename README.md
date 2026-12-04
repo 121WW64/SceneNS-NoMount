@@ -1,6 +1,6 @@
 # SceneNS NoMount
 
-当前版本：**v3.1.3**
+当前版本：**v3.1.4**
 
 SceneNS 私有挂载隔离 —— KernelSU 模块。
 

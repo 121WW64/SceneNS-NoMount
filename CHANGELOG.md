@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.1.4
+
+- 重构前台读取；
+- `mCurrentFocus` 只在得到合法包名时使用；
+- 拒绝中文窗口标题/非包名字符串；
+- 通知栏、状态栏、SystemUI 覆盖时回退 `ResumedActivity`；
+- 两次解析都非法时保留上一次有效前台，不写入错误值。
+
 ## v3.1.3
 
 - 前台监听改为独立 `foreground-watch.sh`；

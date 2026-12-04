@@ -47,7 +47,7 @@ fi
 
 # Publish the real foreground package. Run detached so it survives service.sh exit.
 WATCH=$MODDIR/foreground-watch.sh
-if [ -x "$WATCH" ] && ! pgrep -f "/system/bin/sh $WATCH" >/dev/null 2>&1; then
+if [ -x "$WATCH" ]; then
   /bin/setsid /system/bin/sh "$WATCH" >/dev/null 2>&1 &
 fi
 
