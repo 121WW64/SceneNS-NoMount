@@ -45,22 +45,10 @@ EOF2
   [ -n "$ctx" ] && chcon "$ctx" "$FILES/scene-su" 2>/dev/null
 fi
 
-# Publish the current foreground package for external foreground consumers.
-if [ -d "$FILES" ]; then
-  FG=$FILES/foreground
-  (
-    while :; do
-      pkg=$(dumpsys activity activities 2>/dev/null | sed -n 's/.*ResumedActivity: ActivityRecord{.* u[0-9]* \([^/ ]*\)\/.*/\1/p' | head -1)
-      [ -z "$pkg" ] && pkg=$(dumpsys activity activities 2>/dev/null | sed -n 's/.*Resumed: ActivityRecord{.* u[0-9]* \([^/ ]*\)\/.*/\1/p' | head -1)
-      if [ -n "$pkg" ] && [ "$pkg" != "$(cat "$FG" 2>/dev/null)" ]; then
-        printf '%s\n' "$pkg" > "$FG.tmp" 2>/dev/null
-        chmod 0644 "$FG.tmp" 2>/dev/null
-        chown 10343:10343 "$FG.tmp" 2>/dev/null
-        mv -f "$FG.tmp" "$FG" 2>/dev/null
-      fi
-      sleep 1
-    done
-  ) &
+# Publish the real foreground package. Run detached so it survives service.sh exit.
+WATCH=$MODDIR/foreground-watch.sh
+if [ -x "$WATCH" ] && ! pgrep -f "/system/bin/sh $WATCH" >/dev/null 2>&1; then
+  /bin/setsid /system/bin/sh "$WATCH" >/dev/null 2>&1 &
 fi
 
 S=/data/adb/ksu/bin/ksu_susfs

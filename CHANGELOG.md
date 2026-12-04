@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.1.3
+
+- 前台监听改为独立 `foreground-watch.sh`；
+- 使用 `setsid` 脱离 service.sh，避免开机后监听进程退出；
+- 前台读取优先使用 `mCurrentFocus`；
+- 通知栏/状态栏等 `NotificationShade`/`SystemUI` 覆盖时回退到 `ResumedActivity`；
+- 保留当前前台包名输出。
+
 ## v3.1.2
 
 - WebUI 增加启动状态和调度参数；
