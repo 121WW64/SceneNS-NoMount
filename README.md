@@ -14,6 +14,20 @@ SceneNS 私有挂载隔离 —— KernelSU 模块。
 
 模块不修改原始 system 分区，不创建 overlay/loop/bind mount，不新增 SELinux 策略。
 
+## 检测记录
+
+模块项目保留了 4 项历史检测记录：
+
+| Luna | Maple 日常检测 |
+|---|---|
+| <img src="docs/images/luna-check.jpg" width="360"> | <img src="docs/images/maple-daily.jpg" width="360"> |
+
+| Maple 游戏检测 | 春秋 Native Check |
+|---|---|
+| <img src="docs/images/maple-game.jpg" width="360"> | <img src="docs/images/chunqiu-native.jpg" width="360"> |
+
+这些记录属于本项目模块环境；不同 ROM、内核和 NoMount/SUSFS 配置下结果可能不同。
+
 ## 依赖
 
 - KernelSU / SukiSU；
