@@ -1,6 +1,6 @@
 # SceneNS NoMount
 
-当前版本：**v3.1.5**
+当前版本：**v3.1.7**
 
 SceneNS 私有挂载隔离 —— KernelSU 模块。
 
@@ -109,13 +109,15 @@ SceneNS Foreground Relay 的设置保存在自己的应用数据：
 
 ### 前台包名输出
 
-`service.sh` 每秒读取当前前台应用并写入：
+`foreground-watch.sh` 每 0.5 秒读取当前前台应用并写入：
 
 ```text
 /data/user/0/com.omarea.vtools/files/foreground
 ```
 
-供外部前台消费者读取。
+供外部前台消费者读取。桌面包名也是合法前台，不会被跳过。
+
+`service.sh` 使用 `sh` 启动 watcher，并用 PID 守卫和 15 秒 watchdog 自动重启；不再依赖 zip 解压后的可执行位。
 
 ## 构建
 
@@ -126,13 +128,13 @@ SceneNS Foreground Relay 的设置保存在自己的应用数据：
 输出：
 
 ```text
-SceneNS-v3.1.2.zip
+SceneNS-v3.1.7.zip
 ```
 
 ## 安装
 
 1. 安装 NoMount v2.3.1+；
-2. 刷入 `SceneNS-v3.1.2.zip`；
+2. 刷入 `SceneNS-v3.1.7.zip`；
 3. 重启。
 
 ## 回滚

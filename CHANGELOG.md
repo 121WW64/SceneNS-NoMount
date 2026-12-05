@@ -1,5 +1,19 @@
 # Changelog
 
+## v3.1.7
+
+- 恢复桌面包名为合法前台，不再跳过桌面；
+- 监听周期从 1 秒改为 0.5 秒；
+- 保留 v3.1.6 的 `sh` 启动、PID 守卫和 15 秒 watchdog；
+- watcher 未启动或被杀后会自动恢复，避免卡在旧的桌面值。
+
+## v3.1.6
+
+- 修复 `foreground-watch.sh` 安装后权限不是可执行，`service.sh` 因 `-x` 检查而没有启动监听的问题；
+- `service.sh` 改用 `sh` 启动，并加 PID 守卫和 15 秒 watchdog；
+- 前台监听过滤所有桌面/Launcher 包名，桌面不会覆盖最后一个真实应用；
+- 启动时如果旧值是桌面，直接清除，避免 Scene 继续显示桌面。
+
 ## v3.1.5
 
 - 同步 LSPosed helper 的间隔设置到 `/data/local/tmp/scenens_interval`；

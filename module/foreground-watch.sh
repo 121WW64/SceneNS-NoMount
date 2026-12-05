@@ -39,7 +39,7 @@ while :; do
     pkg=$(dumpsys activity activities 2>/dev/null | sed -n 's/.*Resumed: ActivityRecord{.* u[0-9]* \([^/ ]*\)\/.*/\1/p' | head -1)
   fi
   if ! is_valid_pkg "$pkg"; then
-    sleep 1
+    sleep 0.5
     continue
   fi
   if [ "$pkg" != "$(cat "$FG" 2>/dev/null)" ]; then
@@ -48,5 +48,5 @@ while :; do
     chown 10343:10343 "$FG.tmp" 2>/dev/null
     mv -f "$FG.tmp" "$FG" 2>/dev/null
   fi
-  sleep 1
+  sleep 0.5
 done

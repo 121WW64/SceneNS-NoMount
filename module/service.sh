@@ -8,6 +8,33 @@ NM=/data/adb/modules/nomount/bin/nm
 LOG=$DATA/systemrw.log
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
 
+# Start the foreground watcher before any optional NoMount wait. It must survive
+# service.sh exit and be restarted if it dies.
+WATCH=$MODDIR/foreground-watch.sh
+WATCH_PID=/data/local/tmp/scenens_watch.pid
+SUP_PID=/data/local/tmp/scenens_watch_supervisor.pid
+if [ -f "$WATCH" ]; then
+  old=$(cat "$WATCH_PID" 2>/dev/null)
+  if [ -z "$old" ] || ! kill -0 "$old" 2>/dev/null; then
+    /bin/setsid /system/bin/sh "$WATCH" >/dev/null 2>&1 &
+    echo $! > "$WATCH_PID"
+  fi
+  oldsup=$(cat "$SUP_PID" 2>/dev/null)
+  if [ -z "$oldsup" ] || ! kill -0 "$oldsup" 2>/dev/null; then
+    /bin/setsid /system/bin/sh -c '
+      while :; do
+        sleep 15
+        pid=$(cat /data/local/tmp/scenens_watch.pid 2>/dev/null)
+        if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then
+          /bin/setsid /system/bin/sh /data/adb/modules/scene_ns/foreground-watch.sh >/dev/null 2>&1 &
+          echo $! > /data/local/tmp/scenens_watch.pid
+        fi
+      done
+    ' >/dev/null 2>&1 &
+    echo $! > "$SUP_PID"
+  fi
+fi
+
 mkdir -p "$DATA" 2>/dev/null
 [ -f "$RULES" ] || { log "rules.conf missing"; exit 1; }
 
@@ -43,12 +70,6 @@ EOF2
   chown 10343:10343 "$FILES/scene-su" 2>/dev/null
   ctx=$(ls -Z "$FILES/scene-daemon" 2>/dev/null | awk '{print $1}')
   [ -n "$ctx" ] && chcon "$ctx" "$FILES/scene-su" 2>/dev/null
-fi
-
-# Publish the real foreground package. Run detached so it survives service.sh exit.
-WATCH=$MODDIR/foreground-watch.sh
-if [ -x "$WATCH" ]; then
-  /bin/setsid /system/bin/sh "$WATCH" >/dev/null 2>&1 &
 fi
 
 S=/data/adb/ksu/bin/ksu_susfs
