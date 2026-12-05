@@ -1,5 +1,23 @@
 # Changelog
 
+## v3.1.13
+
+- 重启/开机启动改为 `start-service` 拉起 `AccessibilitySceneMode`，不启动 Activity，不触发界面绘制；
+- 去掉 `input keyevent` 和强制 `pkill`；
+- fake 开关持久副本独立同步，修复 tmp 文件存在时持久副本不更新的问题。
+
+## v3.1.12
+
+- fake 开关增加 `/data/adb/systemrw/fake_accessibility` 持久副本；
+- 重启 Scene 增加 ack 文件，启动改用 `cmd activity start-activity`；
+- 增强重启后的进程/通知清理。
+
+## v3.1.11
+
+- 重启 Scene 增加 `pkill` 强制清理，确认旧进程不残留；
+- 保留 3 秒通知消失间隔；
+- 方便软件读取模块的 fake 开关状态。
+
 ## v3.1.10
 
 - 重启 Scene 时先确认进程结束，再等待 3 秒拉起，通知栏会出现明确的消失间隔；

@@ -6,9 +6,17 @@ FG=$FILES/foreground
 INTERVAL_PREF=/data/user/0/com.scenens.foreground/shared_prefs/scenens.xml
 INTERVAL_FILE=/data/local/tmp/scenens_interval
 FAKE_FILE=/data/local/tmp/scenens_fake_accessibility
+FAKE_PERSIST=/data/adb/systemrw/fake_accessibility
 RESTART_STATE=/data/adb/systemrw/scene_restart_state
+RESTART_ACK=/data/local/tmp/scenens_restart_ack
 mkdir -p "$FILES" 2>/dev/null
-[ -f "$INTERVAL_PREF" ] || printf '0\n' > "$FAKE_FILE" 2>/dev/null
+if [ ! -f "$FAKE_PERSIST" ]; then
+  printf '0\n' > "$FAKE_PERSIST" 2>/dev/null
+fi
+if [ ! -f "$FAKE_FILE" ]; then
+  cat "$FAKE_PERSIST" > "$FAKE_FILE" 2>/dev/null || printf '0\n' > "$FAKE_FILE" 2>/dev/null
+fi
+chmod 0644 "$FAKE_FILE" "$FAKE_PERSIST" 2>/dev/null
 
 is_valid_pkg() {
   case "$1" in
@@ -26,18 +34,22 @@ while :; do
       printf '%s\n' "$fake" > "$FAKE_FILE" 2>/dev/null
       chmod 0644 "$FAKE_FILE" 2>/dev/null
     fi
+    if [ "$fake" != "$(cat "$FAKE_PERSIST" 2>/dev/null)" ]; then
+      printf '%s\n' "$fake" > "$FAKE_PERSIST" 2>/dev/null
+      chmod 0644 "$FAKE_PERSIST" 2>/dev/null
+    fi
     restart=$(sed -n 's/.*name="restart_scene"[^>]*value="\([0-9]*\)".*/\1/p' "$INTERVAL_PREF" | head -1)
     if [ -n "$restart" ] && [ "$restart" != "$(cat "$RESTART_STATE" 2>/dev/null)" ]; then
       printf '%s\n' "$restart" > "$RESTART_STATE" 2>/dev/null
+      printf '%s\n' "$restart" > "$RESTART_ACK" 2>/dev/null
+      chmod 0644 "$RESTART_ACK" 2>/dev/null
       am force-stop com.omarea.vtools >/dev/null 2>&1
       i=0
       while [ -n "$(pidof com.omarea.vtools)" ] && [ "$i" -lt 3 ]; do
         sleep 1; i=$((i+1))
       done
       sleep 3
-      am start -n com.omarea.vtools/.activities.ActivityStartSplash --es port 14754 >/dev/null 2>&1
-      sleep 2
-      input keyevent 3 >/dev/null 2>&1
+      cmd activity start-service -n com.omarea.vtools/.AccessibilitySceneMode >/dev/null 2>&1
     fi
     interval=$(sed -n 's/.*name="interval_seconds"[^>]*value="\([0-9.]*\)".*/\1/p' "$INTERVAL_PREF" | head -1)
     if [ -n "$interval" ] && [ "$interval" != "$(cat "$INTERVAL_FILE" 2>/dev/null)" ]; then
