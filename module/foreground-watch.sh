@@ -30,7 +30,11 @@ while :; do
     if [ -n "$restart" ] && [ "$restart" != "$(cat "$RESTART_STATE" 2>/dev/null)" ]; then
       printf '%s\n' "$restart" > "$RESTART_STATE" 2>/dev/null
       am force-stop com.omarea.vtools >/dev/null 2>&1
-      sleep 1
+      i=0
+      while [ -n "$(pidof com.omarea.vtools)" ] && [ "$i" -lt 3 ]; do
+        sleep 1; i=$((i+1))
+      done
+      sleep 3
       am start -n com.omarea.vtools/.activities.ActivityStartSplash --es port 14754 >/dev/null 2>&1
       sleep 2
       input keyevent 3 >/dev/null 2>&1

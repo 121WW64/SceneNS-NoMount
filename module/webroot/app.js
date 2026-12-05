@@ -275,7 +275,6 @@
     const input = $("#delayInput");
     input.value = String(state.config.delay || 5);
     modal.hidden = false;
-    setTimeout(() => input.focus(), 80);
   }
 
   function closeDelayDialog() {
@@ -359,6 +358,6 @@
 
   bindEvents();
   refreshStatus(true);
-  setInterval(() => { if (!document.hidden) refreshStatus(true); }, 8000);
+  setInterval(() => { if (!document.hidden && $("#delayModal").hidden) refreshStatus(true); }, 8000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshStatus(true); });
 })();
