@@ -136,13 +136,13 @@ SceneNS Foreground Relay 的设置保存在自己的应用数据：
 输出：
 
 ```text
-SceneNS-v3.1.7.zip
+SceneNS-v3.1.8.zip
 ```
 
 ## 安装
 
 1. 安装 NoMount v2.3.1+；
-2. 刷入 `SceneNS-v3.1.7.zip`；
+2. 刷入 `SceneNS-v3.1.8.zip`；
 3. 重启。
 
 ## 回滚
