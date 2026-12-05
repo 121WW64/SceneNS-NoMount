@@ -1,5 +1,10 @@
 # Changelog
 
+## v3.1.14
+
+- watcher 每轮写入 root 存活心跳 `/data/local/tmp/scenens_module_alive`；
+- 软件重启按钮可据此判断模块 root 是否在线并给出提示。
+
 ## v3.1.13
 
 - 重启/开机启动改为 `start-service` 拉起 `AccessibilitySceneMode`，不启动 Activity，不触发界面绘制；

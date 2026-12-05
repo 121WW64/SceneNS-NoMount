@@ -9,7 +9,10 @@ FAKE_FILE=/data/local/tmp/scenens_fake_accessibility
 FAKE_PERSIST=/data/adb/systemrw/fake_accessibility
 RESTART_STATE=/data/adb/systemrw/scene_restart_state
 RESTART_ACK=/data/local/tmp/scenens_restart_ack
+ALIVE_FILE=/data/local/tmp/scenens_module_alive
 mkdir -p "$FILES" 2>/dev/null
+printf '1\n' > "$ALIVE_FILE" 2>/dev/null
+chmod 0644 "$ALIVE_FILE" 2>/dev/null
 if [ ! -f "$FAKE_PERSIST" ]; then
   printf '0\n' > "$FAKE_PERSIST" 2>/dev/null
 fi
@@ -27,6 +30,8 @@ is_valid_pkg() {
 }
 
 while :; do
+  printf '1\n' > "$ALIVE_FILE" 2>/dev/null
+  touch "$ALIVE_FILE" 2>/dev/null
   if [ -f "$INTERVAL_PREF" ]; then
     fake=$(sed -n 's/.*name="fake_accessibility"[^>]*value="\([^"]*\)".*/\1/p' "$INTERVAL_PREF" | head -1)
     case "$fake" in true|TRUE|1) fake=1 ;; *) fake=0 ;; esac
