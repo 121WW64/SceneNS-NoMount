@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.1.5
+
+- 同步 LSPosed helper 的间隔设置到 `/data/local/tmp/scenens_interval`；
+- helper 把设置保存在自己的 SharedPreferences，保存时不需要 root；
+- 模块以 root 读取 helper 的 `shared_prefs/scenens.xml` 并同步给 Scene。
+
 ## v3.1.4
 
 - 重构前台读取；

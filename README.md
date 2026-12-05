@@ -1,6 +1,6 @@
 # SceneNS NoMount
 
-当前版本：**v3.1.4**
+当前版本：**v3.1.5**
 
 SceneNS 私有挂载隔离 —— KernelSU 模块。
 
@@ -50,6 +50,22 @@ module/
     ├── style.css
     └── app.js
 ```
+
+## 配置同步
+
+SceneNS Foreground Relay 的设置保存在自己的应用数据：
+
+```text
+/data/user/0/com.scenens.foreground/shared_prefs/scenens.xml
+```
+
+本模块以 root 读取该文件，并同步到：
+
+```text
+/data/local/tmp/scenens_interval
+```
+
+因此软件保存设置时不需要 root。模块是必需依赖。
 
 ## 功能
 

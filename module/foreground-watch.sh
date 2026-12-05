@@ -3,6 +3,8 @@
 DATA=/data/adb/systemrw
 FILES=/data/user/0/com.omarea.vtools/files
 FG=$FILES/foreground
+INTERVAL_PREF=/data/user/0/com.scenens.foreground/shared_prefs/scenens.xml
+INTERVAL_FILE=/data/local/tmp/scenens_interval
 mkdir -p "$FILES" 2>/dev/null
 
 is_valid_pkg() {
@@ -14,6 +16,13 @@ is_valid_pkg() {
 }
 
 while :; do
+  if [ -f "$INTERVAL_PREF" ]; then
+    interval=$(sed -n 's/.*name="interval_seconds"[^>]*value="\([0-9.]*\)".*/\1/p' "$INTERVAL_PREF" | head -1)
+    if [ -n "$interval" ] && [ "$interval" != "$(cat "$INTERVAL_FILE" 2>/dev/null)" ]; then
+      printf '%s\n' "$interval" > "$INTERVAL_FILE" 2>/dev/null
+      chmod 0644 "$INTERVAL_FILE" 2>/dev/null
+    fi
+  fi
   pkg=""
   focus=$(dumpsys window 2>/dev/null | sed -n 's/.*mCurrentFocus=Window{[^ ]* u[0-9]* \([^/ ]*\)\/.*/\1/p' | head -1)
   case "$focus" in
