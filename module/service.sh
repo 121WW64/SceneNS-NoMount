@@ -36,6 +36,30 @@ if [ -f "$WATCH" ]; then
 fi
 
 mkdir -p "$DATA" 2>/dev/null
+CFG=$DATA/webui.conf
+[ -f "$CFG" ] || : > "$CFG"
+ensure_key() { grep -q "^$1=" "$CFG" 2>/dev/null || printf '%s=%s\n' "$1" "$2" >> "$CFG"; }
+ensure_key autostart 0
+ensure_key delay 5
+ensure_key wallpaper 0
+
+# Boot auto-start is independent of NoMount readiness.
+AUTOSTART=$(sed -n 's/^autostart=//p' "$CFG" 2>/dev/null | tail -1)
+DELAY=$(sed -n 's/^delay=//p' "$CFG" 2>/dev/null | tail -1)
+case "$DELAY" in ''|*[!0-9]*) DELAY=5 ;; esac
+[ "$DELAY" -gt 3600 ] && DELAY=3600
+if [ "$AUTOSTART" = "1" ]; then
+  (
+    i=0
+    while [ "$(getprop sys.boot_completed)" != "1" ] && [ "$i" -lt 180 ]; do
+      sleep 1; i=$((i+1))
+    done
+    sleep "$DELAY"
+    am start -n com.omarea.vtools/.activities.ActivityStartSplash --es port 14754 >/dev/null 2>&1
+    log "auto-start requested after ${DELAY}s"
+  ) &
+fi
+
 [ -f "$RULES" ] || { log "rules.conf missing"; exit 1; }
 
 i=0
@@ -84,24 +108,5 @@ if [ -x "$S" ]; then
     "$S" add_sus_path_loop "$l" 2>/dev/null
   done
 fi
-# WebUI settings: boot auto-start of Scene (default off, 5s)
-CFG=$DATA/webui.conf
-[ -f "$CFG" ] || printf '%s\n' 'autostart=0' 'delay=5' 'wallpaper=0' > "$CFG"
-AUTOSTART=$(sed -n 's/^autostart=//p' "$CFG" 2>/dev/null | tail -1)
-DELAY=$(sed -n 's/^delay=//p' "$CFG" 2>/dev/null | tail -1)
-case "$DELAY" in ''|*[!0-9]*) DELAY=5 ;; esac
-[ "$DELAY" -gt 3600 ] && DELAY=3600
-if [ "$AUTOSTART" = "1" ]; then
-  (
-    i=0
-    while [ "$(getprop sys.boot_completed)" != "1" ] && [ "$i" -lt 180 ]; do
-      sleep 1; i=$((i+1))
-    done
-    sleep "$DELAY"
-    am start -n com.omarea.vtools/.activities.ActivityStartSplash --es port 14754 >/dev/null 2>&1
-    log "auto-started Scene after ${DELAY}s"
-  ) &
-fi
-
 log "NoMount rules + Scene shell applied"
 exit 0

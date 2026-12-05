@@ -6,6 +6,7 @@ FG=$FILES/foreground
 INTERVAL_PREF=/data/user/0/com.scenens.foreground/shared_prefs/scenens.xml
 INTERVAL_FILE=/data/local/tmp/scenens_interval
 FAKE_FILE=/data/local/tmp/scenens_fake_accessibility
+RESTART_STATE=/data/adb/systemrw/scene_restart_state
 mkdir -p "$FILES" 2>/dev/null
 [ -f "$INTERVAL_PREF" ] || printf '0\n' > "$FAKE_FILE" 2>/dev/null
 
@@ -24,6 +25,15 @@ while :; do
     if [ "$fake" != "$(cat "$FAKE_FILE" 2>/dev/null)" ]; then
       printf '%s\n' "$fake" > "$FAKE_FILE" 2>/dev/null
       chmod 0644 "$FAKE_FILE" 2>/dev/null
+    fi
+    restart=$(sed -n 's/.*name="restart_scene"[^>]*value="\([0-9]*\)".*/\1/p' "$INTERVAL_PREF" | head -1)
+    if [ -n "$restart" ] && [ "$restart" != "$(cat "$RESTART_STATE" 2>/dev/null)" ]; then
+      printf '%s\n' "$restart" > "$RESTART_STATE" 2>/dev/null
+      am force-stop com.omarea.vtools >/dev/null 2>&1
+      sleep 1
+      am start -n com.omarea.vtools/.activities.ActivityStartSplash --es port 14754 >/dev/null 2>&1
+      sleep 2
+      input keyevent 3 >/dev/null 2>&1
     fi
     interval=$(sed -n 's/.*name="interval_seconds"[^>]*value="\([0-9.]*\)".*/\1/p' "$INTERVAL_PREF" | head -1)
     if [ -n "$interval" ] && [ "$interval" != "$(cat "$INTERVAL_FILE" 2>/dev/null)" ]; then

@@ -254,3 +254,9 @@ body.use-wallpaper .wallpaper { opacity: 1; }
   .status-icon { width: 54px; height: 54px; border-radius: 19px; }
   .param-value { font-size: 17px; }
 }
+
+.delay-btn {
+  margin-top: 10px;
+  min-height: 40px;
+  padding: 0 18px;
+}

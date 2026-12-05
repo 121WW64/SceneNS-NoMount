@@ -1,6 +1,6 @@
 id=scene_ns
 name=SceneNS 私有挂载隔离
-version=v3.1.8
-versionCode=318
+version=v3.1.9
+versionCode=319
 author=121WW64+deepseek v4-1017
 description=NoMount VFS 系统读写与 Scene 调度/帧率路径整合；新增玻璃拟态 WebUI、桌面背景与开机自动拉起 Scene；优化 WebUI 卡顿与壁纸闪烁。无 overlay、无 loop、无挂载、不改 SELinux。自 v2.0.0 起依赖 NoMount v2.3.1+。

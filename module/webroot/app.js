@@ -313,6 +313,9 @@
     element.addEventListener("pointerup", cancel);
     element.addEventListener("pointercancel", cancel);
     element.addEventListener("pointerleave", cancel);
+    element.addEventListener("touchstart", start, { passive: true });
+    element.addEventListener("touchend", cancel, { passive: true });
+    element.addEventListener("touchcancel", cancel, { passive: true });
     element.addEventListener("contextmenu", (event) => event.preventDefault());
   }
 
@@ -341,6 +344,7 @@
     });
     bindLongPress($("#autostartRow"), openDelayDialog);
     bindLongPress($("#autostartToggle"), openDelayDialog);
+    $("#delayButton").addEventListener("click", openDelayDialog);
 
     $("#cancelDelay").addEventListener("click", closeDelayDialog);
     $("#confirmDelay").addEventListener("click", confirmDelay);

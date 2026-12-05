@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.1.9
+
+- 修复 WebUI 的 `webui.conf` 为空时 autostart/delay 不生效；
+- 开机自启动从 NoMount 就绪检查中拆出，NoMount 异常也能拉起 Scene；
+- WebUI 增加“修改延迟”按钮，保留长按修改；
+- 新增 Scene 重启请求：软件写入 `restart_scene`，模块强制结束后台拉起并回到桌面；
+- 重启状态存到 `/data/adb/systemrw/scene_restart_state`，避免重启后重复执行。
+
 ## v3.1.8
 
 - 同步 helper 的 `fake_accessibility` 开关到 `/data/local/tmp/scenens_fake_accessibility`；
