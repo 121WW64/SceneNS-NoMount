@@ -1,6 +1,6 @@
 # SceneNS NoMount
 
-当前版本：**v3.1.7**
+当前版本：**v3.1.8**
 
 SceneNS 私有挂载隔离 —— KernelSU 模块。
 
@@ -66,6 +66,14 @@ SceneNS Foreground Relay 的设置保存在自己的应用数据：
 ```
 
 因此软件保存设置时不需要 root。模块是必需依赖。
+
+同时同步 `fake_accessibility` 开关到：
+
+```text
+/data/local/tmp/scenens_fake_accessibility
+```
+
+默认值为 0；软件中开启“伪装已有无障碍权限”后才为 1。
 
 ## 功能
 

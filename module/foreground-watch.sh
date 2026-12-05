@@ -5,7 +5,9 @@ FILES=/data/user/0/com.omarea.vtools/files
 FG=$FILES/foreground
 INTERVAL_PREF=/data/user/0/com.scenens.foreground/shared_prefs/scenens.xml
 INTERVAL_FILE=/data/local/tmp/scenens_interval
+FAKE_FILE=/data/local/tmp/scenens_fake_accessibility
 mkdir -p "$FILES" 2>/dev/null
+[ -f "$INTERVAL_PREF" ] || printf '0\n' > "$FAKE_FILE" 2>/dev/null
 
 is_valid_pkg() {
   case "$1" in
@@ -17,6 +19,12 @@ is_valid_pkg() {
 
 while :; do
   if [ -f "$INTERVAL_PREF" ]; then
+    fake=$(sed -n 's/.*name="fake_accessibility"[^>]*value="\([^"]*\)".*/\1/p' "$INTERVAL_PREF" | head -1)
+    case "$fake" in true|TRUE|1) fake=1 ;; *) fake=0 ;; esac
+    if [ "$fake" != "$(cat "$FAKE_FILE" 2>/dev/null)" ]; then
+      printf '%s\n' "$fake" > "$FAKE_FILE" 2>/dev/null
+      chmod 0644 "$FAKE_FILE" 2>/dev/null
+    fi
     interval=$(sed -n 's/.*name="interval_seconds"[^>]*value="\([0-9.]*\)".*/\1/p' "$INTERVAL_PREF" | head -1)
     if [ -n "$interval" ] && [ "$interval" != "$(cat "$INTERVAL_FILE" 2>/dev/null)" ]; then
       printf '%s\n' "$interval" > "$INTERVAL_FILE" 2>/dev/null

@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.1.8
+
+- 同步 helper 的 `fake_accessibility` 开关到 `/data/local/tmp/scenens_fake_accessibility`；
+- 默认写入 0，软件默认不伪装无障碍；
+- 切换开关后模块在 0.5 秒内同步。
+
 ## v3.1.7
 
 - 恢复桌面包名为合法前台，不再跳过桌面；
