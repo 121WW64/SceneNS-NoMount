@@ -3,6 +3,7 @@
 DATA=/data/adb/systemrw
 FILES=/data/user/0/com.omarea.vtools/files
 FG=$FILES/foreground
+GEN=$FILES/foreground_rev
 INTERVAL_PREF=/data/user/0/com.scenens.foreground/shared_prefs/scenens.xml
 INTERVAL_FILE=/data/local/tmp/scenens_interval
 FAKE_FILE=/data/local/tmp/scenens_fake_accessibility
@@ -10,6 +11,7 @@ FAKE_PERSIST=/data/adb/systemrw/fake_accessibility
 RESTART_STATE=/data/adb/systemrw/scene_restart_state
 RESTART_ACK=/data/local/tmp/scenens_restart_ack
 mkdir -p "$FILES" 2>/dev/null
+last_screen=""
 if [ ! -f "$FAKE_PERSIST" ]; then
   printf '0\n' > "$FAKE_PERSIST" 2>/dev/null
 fi
@@ -57,6 +59,13 @@ while :; do
       chmod 0644 "$INTERVAL_FILE" 2>/dev/null
     fi
   fi
+  screen=$(dumpsys power 2>/dev/null | sed -n 's/.*mWakefulness=//p' | head -1)
+  force_gen=0
+  if [ "$screen" = "Awake" ] && [ "$last_screen" != "Awake" ]; then
+    force_gen=1
+    cmd activity start-service -n com.omarea.vtools/.AccessibilitySceneMode >/dev/null 2>&1
+  fi
+  last_screen=$screen
   pkg=""
   focus=$(dumpsys window 2>/dev/null | sed -n 's/.*mCurrentFocus=Window{[^ ]* u[0-9]* \([^/ ]*\)\/.*/\1/p' | head -1)
   case "$focus" in
@@ -76,11 +85,16 @@ while :; do
     sleep 0.5
     continue
   fi
-  if [ "$pkg" != "$(cat "$FG" 2>/dev/null)" ]; then
+  oldpkg=$(cat "$FG" 2>/dev/null)
+  if [ "$pkg" != "$oldpkg" ] || [ "$force_gen" = "1" ]; then
     printf '%s\n' "$pkg" > "$FG.tmp" 2>/dev/null
     chmod 0644 "$FG.tmp" 2>/dev/null
     chown 10343:10343 "$FG.tmp" 2>/dev/null
     mv -f "$FG.tmp" "$FG" 2>/dev/null
+    date +%s%N > "$GEN.tmp" 2>/dev/null
+    chmod 0644 "$GEN.tmp" 2>/dev/null
+    chown 10343:10343 "$GEN.tmp" 2>/dev/null
+    mv -f "$GEN.tmp" "$GEN" 2>/dev/null
   fi
   sleep 0.5
 done

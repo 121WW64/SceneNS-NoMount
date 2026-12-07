@@ -1,5 +1,12 @@
 # Changelog
 
+## v3.1.15
+
+- 新增前台代次 `foreground_rev`，同包名也能触发 Scene 前台刷新；
+- 屏幕亮起时强制刷新前台代次并拉起辅助服务；
+- 修复熄屏再亮屏停在桌面/同一应用时悬浮窗不刷新；
+- 保持无模块心跳、无 pkill、无 Activity 拉起。
+
 ## v3.1.13
 
 - 重启/开机启动改为 `start-service` 拉起 `AccessibilitySceneMode`，不启动 Activity，不触发界面绘制；
