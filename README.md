@@ -1,6 +1,6 @@
 # SceneNS NoMount
 
-当前版本：**v3.1.15**
+当前版本：**v3.1.17**
 
 SceneNS 私有挂载隔离 —— KernelSU 模块。
 
@@ -127,6 +127,8 @@ SceneNS Foreground Relay 的设置保存在自己的应用数据：
 
 `service.sh` 使用 `sh` 启动 watcher，并用 PID 守卫和 15 秒 watchdog 自动重启；不再依赖 zip 解压后的可执行位。
 
+亮屏时 watcher 会写入新的 `foreground_rev` 和 `/data/local/tmp/scenens_screen_on`，并后台执行 `EditorFileService` 唤醒 Scene 进程。1 秒后进程仍未起来时，用导出的 `SceneFreezeProvider` 做无通知兜底。这里刻意不手工启动 `AccessibilitySceneMode`：手工 `start-service` 的辅助服务没有经过系统绑定，`onServiceConnected` 不会执行，Scene 会在亮屏时误报“辅助服务已失效，请重新激活辅助服务！”。Relay 会按亮屏标记让 Scene 恢复悬浮窗。
+
 ## 构建
 
 ```sh
@@ -136,13 +138,13 @@ SceneNS Foreground Relay 的设置保存在自己的应用数据：
 输出：
 
 ```text
-SceneNS-v3.1.13.zip
+SceneNS-v3.1.17.zip
 ```
 
 ## 安装
 
 1. 安装 NoMount v2.3.1+；
-2. 刷入 `SceneNS-v3.1.13.zip`；
+2. 刷入 `SceneNS-v3.1.17.zip`；
 3. 重启。
 
 ## 回滚

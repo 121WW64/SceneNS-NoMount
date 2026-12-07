@@ -1,5 +1,19 @@
 # Changelog
 
+## v3.1.17
+
+- 新增独立亮屏标记 `/data/local/tmp/scenens_screen_on`，Relay 只在亮屏/进程首次启动时触发一次悬浮窗恢复，不再在每个前台切换时重复触发；
+- `wake_scene` 改为后台执行 `start-service`，前台采样循环不会被服务启动阻塞；1 秒后进程仍未起来时用导出的 `SceneFreezeProvider` 作为无通知唤醒兜底；
+- 修复 v3.1.16 在频繁切换前台时可能出现的前台状态卡在 standby/桌面、悬浮窗无法打开问题；
+- 仍不手工启动 `AccessibilitySceneMode`，通知栏不变。
+
+## v3.1.16
+
+- 亮屏、重启和开机自启动不再手工启动 `AccessibilitySceneMode`，改用中性的 `EditorFileService` 唤醒 Scene 进程；
+- 手工启动的 `AccessibilityService` 不会被系统绑定，`onServiceConnected` 不会执行，亮屏时会误报“辅助服务已失效，请重新激活辅助服务！”；本版从进程启动方式上消除该假状态；
+- Relay 在每次前台代次变化时触发 Scene 自身的 `ACCESSIBILITY_SERVICE` 事件，让 Scene 按已保存的设置恢复悬浮窗，包括熄屏时被移除的监视器；
+- 不再通过通知过滤隐藏提示，通知栏保持原样。
+
 ## v3.1.15
 
 - 新增前台代次 `foreground_rev`，同包名也能触发 Scene 前台刷新；

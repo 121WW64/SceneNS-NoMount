@@ -10,6 +10,7 @@ FAKE_FILE=/data/local/tmp/scenens_fake_accessibility
 FAKE_PERSIST=/data/adb/systemrw/fake_accessibility
 RESTART_STATE=/data/adb/systemrw/scene_restart_state
 RESTART_ACK=/data/local/tmp/scenens_restart_ack
+SCREEN_ON_FILE=/data/local/tmp/scenens_screen_on
 mkdir -p "$FILES" 2>/dev/null
 last_screen=""
 if [ ! -f "$FAKE_PERSIST" ]; then
@@ -26,6 +27,27 @@ is_valid_pkg() {
     *.*) return 0 ;;
     *) return 1 ;;
   esac
+}
+
+# Wake the Scene app process without starting an AccessibilityService.
+# A manually started AccessibilityService is not bound by the system, so it
+# reports itself as disconnected and Scene shows a false failure toast.
+# Run it in the background so a slow service start never stalls foreground
+# sampling.
+wake_scene() {
+  cmd activity start-service -n com.omarea.vtools/.services.EditorFileService >/dev/null 2>&1 &
+  (
+    sleep 1
+    if ! pidof com.omarea.vtools >/dev/null 2>&1; then
+      # Exported provider fallback: starts the app process without UI/notification.
+      content query --uri content://com.omarea.vtools.SceneFreezeProvider >/dev/null 2>&1
+    fi
+  ) &
+}
+
+mark_screen_on() {
+  date +%s%N > "$SCREEN_ON_FILE" 2>/dev/null
+  chmod 0644 "$SCREEN_ON_FILE" 2>/dev/null
 }
 
 while :; do
@@ -51,7 +73,7 @@ while :; do
         sleep 1; i=$((i+1))
       done
       sleep 3
-      cmd activity start-service -n com.omarea.vtools/.AccessibilitySceneMode >/dev/null 2>&1
+      wake_scene
     fi
     interval=$(sed -n 's/.*name="interval_seconds"[^>]*value="\([0-9.]*\)".*/\1/p' "$INTERVAL_PREF" | head -1)
     if [ -n "$interval" ] && [ "$interval" != "$(cat "$INTERVAL_FILE" 2>/dev/null)" ]; then
@@ -63,7 +85,8 @@ while :; do
   force_gen=0
   if [ "$screen" = "Awake" ] && [ "$last_screen" != "Awake" ]; then
     force_gen=1
-    cmd activity start-service -n com.omarea.vtools/.AccessibilitySceneMode >/dev/null 2>&1
+    mark_screen_on
+    wake_scene
   fi
   last_screen=$screen
   pkg=""

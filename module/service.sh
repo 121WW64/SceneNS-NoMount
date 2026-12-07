@@ -55,7 +55,7 @@ if [ "$AUTOSTART" = "1" ]; then
       sleep 1; i=$((i+1))
     done
     sleep "$DELAY"
-    cmd activity start-service -n com.omarea.vtools/.AccessibilitySceneMode >/dev/null 2>&1
+    cmd activity start-service -n com.omarea.vtools/.services.EditorFileService >/dev/null 2>&1
     log "auto-start requested after ${DELAY}s"
   ) &
 fi
