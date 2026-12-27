@@ -40,6 +40,7 @@
 #define DEFAULT_DATA_DIR "/data/adb/systemrw"
 #define DEFAULT_PREFS "/data/user/0/com.scenens.foreground/shared_prefs/scenens.xml"
 #define DEFAULT_RELAY_BASE "/data/user/0/com.scenens.foreground"
+#define SCENE_FG_VERSION "3.1.18"
 
 #define BINDER_MAP_SIZE (1024 * 1024)
 #define REPLY_DATA_MAX 8192
@@ -547,7 +548,7 @@ struct state {
     int64_t wake_pending_at;
     int last_interactive;
     int64_t last_status_write;
-    char last_status_body[512];
+    char last_status_body[1024];
 };
 
 static void legacy_cleanup(void) {
@@ -579,17 +580,19 @@ static void write_status(struct state *st, const char *fg, int scene_alive, int 
     snprintf(files_dir, sizeof(files_dir), "%s/files", st->relay_base);
     if (ensure_dir(files_dir, base_st.st_uid, base_st.st_gid, 0700, st->relay_base) != 0) return;
 
-    char body[512];
-    snprintf(body, sizeof(body), "v=1\nfg=%s\nscene=%d\npid=%d\n",
-             (fg && *fg) ? fg : "-", scene_alive ? 1 : 0, (int)getpid());
+    char body[768];
+    snprintf(body, sizeof(body), "v=1\nfg=%s\nscene=%d\npid=%d\ndata=%s\nmod=%s\n",
+             (fg && *fg) ? fg : "-", scene_alive ? 1 : 0, (int)getpid(),
+             st->data_dir ? st->data_dir : "-", SCENE_FG_VERSION);
     int64_t now = now_ms();
     if (!force && now - st->last_status_write < 2000 && strcmp(body, st->last_status_body) == 0) return;
     snprintf(st->last_status_body, sizeof(st->last_status_body), "%s", body);
     st->last_status_write = now;
 
-    char full[768];
-    snprintf(full, sizeof(full), "v=1\nts=%lld\nfg=%s\nscene=%d\npid=%d\n",
-             (long long)now, (fg && *fg) ? fg : "-", scene_alive ? 1 : 0, (int)getpid());
+    char full[1024];
+    snprintf(full, sizeof(full), "v=1\nts=%lld\nfg=%s\nscene=%d\npid=%d\ndata=%s\nmod=%s\n",
+             (long long)now, (fg && *fg) ? fg : "-", scene_alive ? 1 : 0, (int)getpid(),
+             st->data_dir ? st->data_dir : "-", SCENE_FG_VERSION);
     char path[PATH_MAX + 32];
     snprintf(path, sizeof(path), "%s/relay_status", files_dir);
     write_file_secure(path, full, strlen(full), st->relay_base, base_st.st_uid, base_st.st_gid, 0600);

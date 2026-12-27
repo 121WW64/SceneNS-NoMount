@@ -80,7 +80,7 @@ SceneNS Foreground Relay 的设置保存在自己的应用数据：
 /data/user/0/com.scenens.foreground/files/relay_status
 ```
 
-设置页据此显示“依赖模块已连接 / 未检测到模块”。
+内容包含 `v/ts/fg/scene/pid/data/mod`（`data` 为模块数据目录，`mod` 为模块版本）。设置页据此显示“依赖模块已连接 / 未检测到模块”，并提供模块守护进程重启与诊断信息查看。
 
 ## 功能
 
