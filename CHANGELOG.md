@@ -3,7 +3,7 @@
 ## v3.1.18
 
 - 前台采集改为原生 Binder 守护进程 `bin/scene-fg`：直接调用 `IActivityTaskManager.getTopVisibleActivity`（binder 事务 0x56）和 `IPowerManager.isInteractive`（0x11），不再运行 `foreground-watch.sh` 脚本、watchdog supervisor 或 `dumpsys` 子进程；
-- 守护进程名中性化，控制/状态文件不再写入 `/data/local/tmp`：迁移到 Scene 私有目录 `files/scenens_interval`、`scenens_fake_accessibility`、`scenens_screen_on`，并额外把模块/前台/Scene 状态写入 Relay 应用私有目录 `files/relay_status`（0600，供设置页显示依赖状态）；
+- 守护进程名中性化，控制/状态文件不再写入 `/data/local/tmp`：迁移到 Scene 私有目录 `files/scenens_interval`、`scenens_fake_accessibility`、`scenens_screen_on`，并额外把模块/前台/Scene 状态写入 Relay 应用私有目录 `files/relay_status`（0600，含 `data=` 模块数据目录与 `mod=3.1.18`，供设置页显示依赖状态、诊断与重启守护进程）；
 - `foreground` / `foreground_rev` 及控制文件统一归属 Scene UID、权限 0600，并复制目录 SELinux 上下文；
 - 启动时清理旧版 `foreground-watch.sh`/supervisor 与 `/data/local/tmp/scenens_*` 暴露文件；
 - 亮屏时由原生守护进程直接检测 `isInteractive` 0→1，刷新 `scenens_screen_on`/`foreground_rev` 并在 Scene 进程不存在时后台唤醒（`EditorFileService` + `SceneFreezeProvider` 兜底）；
