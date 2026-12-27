@@ -8,34 +8,28 @@ NM=/data/adb/modules/nomount/bin/nm
 LOG=$DATA/systemrw.log
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
 
-# Start the foreground watcher before any optional NoMount wait. It must survive
-# service.sh exit and be restarted if it dies.
-WATCH=$MODDIR/foreground-watch.sh
-WATCH_PID=/data/local/tmp/scenens_watch.pid
-SUP_PID=/data/local/tmp/scenens_watch_supervisor.pid
-if [ -f "$WATCH" ]; then
-  old=$(cat "$WATCH_PID" 2>/dev/null)
-  if [ -z "$old" ] || ! kill -0 "$old" 2>/dev/null; then
-    /bin/setsid /system/bin/sh "$WATCH" >/dev/null 2>&1 &
-    echo $! > "$WATCH_PID"
-  fi
-  oldsup=$(cat "$SUP_PID" 2>/dev/null)
-  if [ -z "$oldsup" ] || ! kill -0 "$oldsup" 2>/dev/null; then
-    /bin/setsid /system/bin/sh -c '
-      while :; do
-        sleep 15
-        pid=$(cat /data/local/tmp/scenens_watch.pid 2>/dev/null)
-        if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then
-          /bin/setsid /system/bin/sh /data/adb/modules/scene_ns/foreground-watch.sh >/dev/null 2>&1 &
-          echo $! > /data/local/tmp/scenens_watch.pid
-        fi
-      done
-    ' >/dev/null 2>&1 &
-    echo $! > "$SUP_PID"
-  fi
+mkdir -p "$DATA" 2>/dev/null
+
+# Stop the legacy shell watcher/supervisor from older versions and remove the
+# world-readable /data/local/tmp control files it used.
+for pf in /data/local/tmp/scenens_watch.pid /data/local/tmp/scenens_watch_supervisor.pid; do
+  p=$(cat "$pf" 2>/dev/null)
+  [ -n "$p" ] && kill -9 "$p" 2>/dev/null
+  rm -f "$pf"
+done
+rm -f /data/local/tmp/scenens_foreground \
+      /data/local/tmp/scenens_interval \
+      /data/local/tmp/scenens_fake_accessibility \
+      /data/local/tmp/scenens_screen_on \
+      /data/local/tmp/scenens_restart_ack
+
+# Native binder foreground daemon. No shell loop, no dumpsys subprocess.
+# Single-instance protection is handled inside scene-fg via flock.
+FG_BIN=$MODDIR/bin/scene-fg
+if [ -x "$FG_BIN" ]; then
+  /bin/setsid "$FG_BIN" --data "$DATA" >/dev/null 2>&1 &
 fi
 
-mkdir -p "$DATA" 2>/dev/null
 CFG=$DATA/webui.conf
 [ -f "$CFG" ] || : > "$CFG"
 ensure_key() { grep -q "^$1=" "$CFG" 2>/dev/null || printf '%s=%s\n' "$1" "$2" >> "$CFG"; }
